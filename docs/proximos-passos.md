@@ -4,14 +4,14 @@
 
 - [x] Escolher o nome
 - [x] Instalar Git, Node e Android Studio
-- [ ] Publicar o repositório
-- [ ] Colocar a documentação no repositório
+- [x] Publicar o repositório
+- [x] Colocar a documentação no repositório
 
 ## 1. App vazio no celular
 
 - [x] Criar o projeto Angular com Capacitor
-- [ ] Instalar no A14 pelo cabo USB
-- [ ] Colocar o ícone
+- [x] Instalar no A14 pelo cabo USB
+- [x] Colocar o ícone
 - [ ] Criar a chave de assinatura e guardar em dois lugares fora do repositório
 
 ## 2. Tocar música de verdade
