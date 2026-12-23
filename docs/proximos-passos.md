@@ -16,7 +16,7 @@
 
 ## 2. Tocar música de verdade
 
-- [ ] Pedir permissão e listar os áudios do celular
+- [x] Pedir permissão e listar os áudios do celular
 - [ ] Tocar, pausar, avançar e voltar
 - [ ] Continuar tocando com a tela apagada por 30 minutos
 - [ ] Controlar pela tela de bloqueio e pelo fone
