@@ -1,0 +1,54 @@
+# Próximos passos
+
+## 0. Preparação
+
+- [x] Escolher o nome
+- [x] Instalar Git, Node e Android Studio
+- [ ] Publicar o repositório
+- [ ] Colocar a documentação no repositório
+
+## 1. App vazio no celular
+
+- [x] Criar o projeto Angular com Capacitor
+- [ ] Instalar no A14 pelo cabo USB
+- [ ] Colocar o ícone
+- [ ] Criar a chave de assinatura e guardar em dois lugares fora do repositório
+
+## 2. Tocar música de verdade
+
+- [ ] Pedir permissão e listar os áudios do celular
+- [ ] Tocar, pausar, avançar e voltar
+- [ ] Continuar tocando com a tela apagada por 30 minutos
+- [ ] Controlar pela tela de bloqueio e pelo fone
+- [ ] Pausar quando chegar uma ligação
+
+## 3. Estante e busca
+
+- [ ] Montar a Estante com as capas
+- [ ] Montar a lista com busca
+- [ ] Conferir em 360 px, em celular grande e em tablet
+
+## 4. Playlists e curtidas
+
+- [ ] Criar o banco SQLite
+- [ ] Criar, renomear e apagar playlists
+- [ ] Curtir e filtrar curtidas
+- [ ] Escrever os testes automáticos das playlists
+
+## 5. Backup
+
+- [ ] Exportar músicas, playlists, curtidas e letras num arquivo
+- [ ] Importar esse arquivo num app recém-instalado
+- [ ] Escrever os testes automáticos do backup
+
+## 6. Letra
+
+- [ ] Colar, editar e apagar a letra de uma música
+- [ ] Conferir que a letra entra e volta no backup
+
+## 7. Versões
+
+- [ ] Fazer o GitHub gerar o app a cada versão
+- [ ] Avisar dentro do app quando houver versão nova
+- [ ] Atualizar por cima sem perder dados
+- [ ] Usar por uma semana sem voltar ao player antigo
