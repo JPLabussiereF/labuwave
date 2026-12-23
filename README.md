@@ -27,13 +27,16 @@ npm install
 npm start
 ```
 
-Para instalar no celular conectado por USB:
+Para instalar no celular conectado por USB, no PowerShell:
 
-```
+```powershell
+$env:JAVA_HOME = "D:\Android\Studio\jbr"
 npm run build
 npx cap sync android
 npx cap run android
 ```
+
+O projeto precisa do Java 21 ou mais novo. A primeira linha usa o que vem com o Android Studio e só vale para o terminal aberto. Ajuste o caminho se o seu estiver em outra pasta.
 
 ## Testes
 
