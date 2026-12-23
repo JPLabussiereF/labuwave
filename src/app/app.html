@@ -24,11 +24,18 @@
       @if (songs().length) {
         <p>Músicas: {{ songs().length }}</p>
         <ul>
-          @for (song of songs(); track song.id) {
+          @for (song of songs(); track song.id; let index = $index) {
             <li>
-              <span class="title">{{ song.title }}</span>
-              <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
-              <span class="duration">{{ formatDuration(song.duration) }}</span>
+              <button
+                type="button"
+                class="song"
+                [attr.aria-current]="player.state().song?.id === song.id || null"
+                (click)="player.play(songs(), index)"
+              >
+                <span class="title">{{ song.title }}</span>
+                <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
+                <span class="duration">{{ formatDuration(song.duration) }}</span>
+              </button>
             </li>
           }
         </ul>
@@ -39,3 +46,42 @@
     }
   }
 </main>
+
+@if (player.state().song; as song) {
+  <section class="player" aria-label="Tocador">
+    <div class="current">
+      <span class="title">{{ song.title }}</span>
+      @if (player.state().failed) {
+        <span class="artist" role="alert">Não foi possível tocar esta música</span>
+      } @else {
+        <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
+      }
+    </div>
+    <button type="button" class="control" aria-label="Voltar" (click)="player.previous()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z" /></svg>
+    </button>
+    <button
+      type="button"
+      class="control"
+      [attr.aria-label]="player.state().playing ? 'Pausar' : 'Tocar'"
+      (click)="player.toggle()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @if (player.state().playing) {
+          <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+        } @else {
+          <path d="M8 5v14l11-7z" />
+        }
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="control"
+      aria-label="Avançar"
+      [disabled]="!player.state().hasNext"
+      (click)="player.next()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z" /></svg>
+    </button>
+  </section>
+}

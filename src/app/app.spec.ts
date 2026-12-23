@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { PermissionState } from '@capacitor/core';
 import { App } from './app';
 import { MusicLibrary, type Song } from './music-library';
+import { Player, type PlayerState } from './player';
 
 const songs: Song[] = [
   { id: 1, title: 'Zebra', artist: 'Banda', album: 'Disco', duration: 185_000 },
@@ -14,13 +16,24 @@ describe('App', () => {
     requestAccess: vi.fn<() => Promise<PermissionState>>(),
     getSongs: vi.fn<() => Promise<Song[]>>(),
   };
+  const player = {
+    state: signal<PlayerState>({ playing: false, hasNext: false, failed: false }),
+    play: vi.fn(),
+    toggle: vi.fn(),
+    next: vi.fn(),
+    previous: vi.fn(),
+  };
 
   beforeEach(() => {
     vi.resetAllMocks();
+    player.state.set({ playing: false, hasNext: false, failed: false });
     library.getSongs.mockResolvedValue([...songs]);
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [{ provide: MusicLibrary, useValue: library }],
+      providers: [
+        { provide: MusicLibrary, useValue: library },
+        { provide: Player, useValue: player },
+      ],
     });
   });
 
@@ -81,5 +94,46 @@ describe('App', () => {
     await fixture.whenStable();
 
     expect(page.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  it('plays the tapped song using the list order', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    const { page } = await render();
+    expect(page.querySelector('.player')).toBeNull();
+
+    page.querySelectorAll<HTMLButtonElement>('.song')[1].click();
+
+    const [queue, index] = player.play.mock.calls[0];
+    expect(queue.map((song: Song) => song.title)).toEqual(['Água', 'Zebra']);
+    expect(index).toBe(1);
+  });
+
+  it('controls playback from the bar', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    player.state.set({ song: songs[0], playing: true, hasNext: true, failed: false });
+    const { fixture, page } = await render();
+    const button = (label: string) =>
+      page.querySelector<HTMLButtonElement>(`.player [aria-label="${label}"]`)!;
+
+    button('Pausar').click();
+    button('Avançar').click();
+    button('Voltar').click();
+    expect(player.toggle).toHaveBeenCalledOnce();
+    expect(player.next).toHaveBeenCalledOnce();
+    expect(player.previous).toHaveBeenCalledOnce();
+
+    player.state.set({ song: songs[1], playing: false, hasNext: false, failed: false });
+    await fixture.whenStable();
+    expect(button('Tocar')).not.toBeNull();
+    expect(button('Avançar').disabled).toBe(true);
+    expect(page.querySelector('.player')!.textContent).toContain('Água');
+  });
+
+  it('tells when the song cannot be played', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    player.state.set({ song: songs[0], playing: false, hasNext: true, failed: true });
+    const { page } = await render();
+
+    expect(page.querySelector('.player')!.textContent).toContain('Não foi possível tocar');
   });
 });

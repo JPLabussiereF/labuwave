@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { PermissionState } from '@capacitor/core';
 import { MusicLibrary, type Song } from './music-library';
+import { Player } from './player';
 
 type Status = 'loading' | 'prompt' | 'denied' | 'ready' | 'error';
 
@@ -11,6 +12,7 @@ type Status = 'loading' | 'prompt' | 'denied' | 'ready' | 'error';
 })
 export class App {
   private readonly library = inject(MusicLibrary);
+  protected readonly player = inject(Player);
 
   protected readonly status = signal<Status>('loading');
   protected readonly songs = signal<Song[]>([]);
