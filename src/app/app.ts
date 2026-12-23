@@ -1,12 +1,51 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import type { PermissionState } from '@capacitor/core';
+import { MusicLibrary, type Song } from './music-library';
+
+type Status = 'loading' | 'prompt' | 'denied' | 'ready' | 'error';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('labuwave');
+  private readonly library = inject(MusicLibrary);
+
+  protected readonly status = signal<Status>('loading');
+  protected readonly songs = signal<Song[]>([]);
+
+  constructor() {
+    void this.open();
+  }
+
+  protected open(): Promise<void> {
+    return this.load(() => this.library.checkAccess());
+  }
+
+  protected allow(): Promise<void> {
+    return this.load(() => this.library.requestAccess());
+  }
+
+  protected formatDuration(milliseconds: number): string {
+    const seconds = Math.floor(milliseconds / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  private async load(getAccess: () => Promise<PermissionState>): Promise<void> {
+    this.status.set('loading');
+    try {
+      const access = await getAccess();
+      if (access !== 'granted') {
+        this.status.set(access === 'denied' ? 'denied' : 'prompt');
+        return;
+      }
+      const byTitle = new Intl.Collator('pt-BR', { numeric: true });
+      const songs = await this.library.getSongs();
+      this.songs.set(songs.sort((a, b) => byTitle.compare(a.title, b.title)));
+      this.status.set('ready');
+    } catch {
+      this.status.set('error');
+    }
+  }
 }
