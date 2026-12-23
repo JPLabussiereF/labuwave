@@ -12,7 +12,7 @@
 - [x] Criar o projeto Angular com Capacitor
 - [x] Instalar no A14 pelo cabo USB
 - [x] Colocar o ícone
-- [ ] Criar a chave de assinatura e guardar em dois lugares fora do repositório
+- [x] Criar a chave de assinatura e guardar em dois lugares fora do repositório
 
 ## 2. Tocar música de verdade
 
