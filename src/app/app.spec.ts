@@ -15,6 +15,7 @@ describe('App', () => {
     checkAccess: vi.fn<() => Promise<PermissionState>>(),
     requestAccess: vi.fn<() => Promise<PermissionState>>(),
     getSongs: vi.fn<() => Promise<Song[]>>(),
+    getCover: vi.fn<() => Promise<string | undefined>>(),
   };
   const player = {
     state: signal<PlayerState>({ playing: false, hasNext: false, failed: false }),
@@ -26,6 +27,8 @@ describe('App', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    // jsdom does not implement scrolling.
+    HTMLElement.prototype.scrollTo = vi.fn() as typeof HTMLElement.prototype.scrollTo;
     player.state.set({ playing: false, hasNext: false, failed: false });
     library.getSongs.mockResolvedValue([...songs]);
     TestBed.configureTestingModule({
@@ -45,9 +48,28 @@ describe('App', () => {
     return { fixture, page: fixture.nativeElement as HTMLElement };
   }
 
+  async function renderSongs() {
+    const { fixture, page } = await render();
+    page.querySelectorAll<HTMLButtonElement>('nav button')[1].click();
+    await fixture.whenStable();
+    return { fixture, page };
+  }
+
+  it('opens on the shelf and switches to the songs list', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    const { fixture, page } = await render();
+    expect(page.querySelector('app-shelf')).not.toBeNull();
+
+    page.querySelectorAll<HTMLButtonElement>('nav button')[1].click();
+    await fixture.whenStable();
+
+    expect(page.querySelector('app-shelf')).toBeNull();
+    expect(page.querySelector('app-song-list')).not.toBeNull();
+  });
+
   it('lists songs sorted by title when access is granted', async () => {
     library.checkAccess.mockResolvedValue('granted');
-    const { page } = await render();
+    const { page } = await renderSongs();
     const rows = [...page.querySelectorAll('li')].map((row) => row.textContent);
 
     expect(rows).toHaveLength(2);
@@ -67,7 +89,7 @@ describe('App', () => {
     page.querySelector('button')!.click();
     await fixture.whenStable();
 
-    expect(page.querySelectorAll('li')).toHaveLength(2);
+    expect(page.querySelectorAll('app-shelf .item')).toHaveLength(2);
   });
 
   it('explains how to unblock access when it is denied', async () => {
@@ -95,12 +117,12 @@ describe('App', () => {
     page.querySelector('button')!.click();
     await fixture.whenStable();
 
-    expect(page.querySelectorAll('li')).toHaveLength(2);
+    expect(page.querySelectorAll('app-shelf .item')).toHaveLength(2);
   });
 
   it('plays the tapped song using the list order', async () => {
     library.checkAccess.mockResolvedValue('granted');
-    const { page } = await render();
+    const { page } = await renderSongs();
     expect(page.querySelector('.player')).toBeNull();
 
     page.querySelectorAll<HTMLButtonElement>('.song')[1].click();
@@ -113,7 +135,7 @@ describe('App', () => {
   it('controls playback from the bar', async () => {
     library.checkAccess.mockResolvedValue('granted');
     player.state.set({ song: songs[0], playing: true, hasNext: true, failed: false });
-    const { fixture, page } = await render();
+    const { fixture, page } = await renderSongs();
     const button = (label: string) =>
       page.querySelector<HTMLButtonElement>(`.player [aria-label="${label}"]`)!;
 
@@ -134,7 +156,7 @@ describe('App', () => {
   it('tells when the song cannot be played', async () => {
     library.checkAccess.mockResolvedValue('granted');
     player.state.set({ song: songs[0], playing: false, hasNext: true, failed: true });
-    const { page } = await render();
+    const { page } = await renderSongs();
 
     expect(page.querySelector('.player')!.textContent).toContain('Não foi possível tocar');
   });

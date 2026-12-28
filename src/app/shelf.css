@@ -1,0 +1,102 @@
+:host {
+  --cover: min(68vw, 46dvh, 420px);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+.covers {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 16px;
+  padding: 8px calc(50% - var(--cover) / 2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.item {
+  flex: none;
+  width: var(--cover);
+  height: var(--cover);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px;
+  background: var(--card);
+  opacity: 0.4;
+  scroll-snap-align: center;
+}
+
+.item.center {
+  opacity: 1;
+}
+
+.item app-cover {
+  height: 100%;
+}
+
+.details {
+  padding: 0 24px;
+}
+
+h2,
+p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+h2 {
+  font-size: 24px;
+}
+
+p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-bottom: 8px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: none;
+}
+
+.controls .main {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  background: var(--text);
+  color: var(--background);
+}
+
+svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .covers {
+    scroll-behavior: smooth;
+  }
+
+  .item {
+    transition: opacity 150ms;
+  }
+}

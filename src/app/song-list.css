@@ -1,0 +1,115 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.songs {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+  overflow-y: auto;
+}
+
+h2 {
+  margin: 8px 0;
+  font-size: 24px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-bottom: 1px solid var(--card);
+  content-visibility: auto;
+  contain-intrinsic-height: auto 73px;
+}
+
+.song {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.song:focus-visible {
+  outline-offset: -2px;
+}
+
+.song[aria-current] .title {
+  color: var(--highlight);
+  font-weight: 700;
+}
+
+.cover {
+  grid-row: 1 / 3;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.song .title,
+.song .artist {
+  grid-column: 2;
+}
+
+.title,
+.artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artist,
+.duration {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.duration {
+  grid-row: 1 / 3;
+  grid-column: 3;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  margin: 8px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 18px;
+  background: #6a2fc4;
+}
+
+.player .artist {
+  color: var(--text);
+}
+
+.current {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.control {
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  border: 0;
+  background: none;
+}
+
+svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}

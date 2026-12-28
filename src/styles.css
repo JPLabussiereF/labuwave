@@ -1,8 +1,31 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
+  --background: #1d0b36;
+  --text: #f3ecff;
+  --muted: #c0addd;
+  --card: #2d1450;
+  --line: #43226b;
+  --highlight: #d98bff;
 }
 
 body {
   margin: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.4;
 }

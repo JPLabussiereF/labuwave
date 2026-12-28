@@ -1,23 +1,24 @@
 import { Component, inject, signal } from '@angular/core';
 import type { PermissionState } from '@capacitor/core';
-import { Cover } from './cover';
 import { MusicLibrary, type Song } from './music-library';
-import { Player } from './player';
+import { Shelf } from './shelf';
+import { SongList } from './song-list';
 
 type Status = 'loading' | 'prompt' | 'denied' | 'ready' | 'error';
+type Tab = 'shelf' | 'songs';
 
 @Component({
   selector: 'app-root',
-  imports: [Cover],
+  imports: [Shelf, SongList],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   private readonly library = inject(MusicLibrary);
-  protected readonly player = inject(Player);
 
   protected readonly status = signal<Status>('loading');
   protected readonly songs = signal<Song[]>([]);
+  protected readonly tab = signal<Tab>('shelf');
 
   constructor() {
     void this.open();
@@ -29,11 +30,6 @@ export class App {
 
   protected allow(): Promise<void> {
     return this.load(() => this.library.requestAccess());
-  }
-
-  protected formatDuration(milliseconds: number): string {
-    const seconds = Math.floor(milliseconds / 1000);
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
   private async load(getAccess: () => Promise<PermissionState>): Promise<void> {

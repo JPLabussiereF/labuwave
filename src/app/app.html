@@ -1,6 +1,6 @@
-<main>
-  <h1>Labuwave</h1>
+<header><h1>Labuwave</h1></header>
 
+<main>
   @switch (status()) {
     @case ('loading') {
       <p role="status">Carregando músicas…</p>
@@ -22,28 +22,11 @@
     }
     @case ('ready') {
       @if (songs().length) {
-        <p>Músicas: {{ songs().length }}</p>
-        <ul>
-          @for (song of songs(); track song.id; let index = $index) {
-            <li>
-              <button
-                type="button"
-                class="song"
-                [attr.aria-current]="player.state().song?.id === song.id || null"
-                (click)="player.play(songs(), index)"
-              >
-                @defer (on viewport) {
-                  <app-cover class="cover" [songId]="song.id" />
-                } @placeholder {
-                  <span class="cover"></span>
-                }
-                <span class="title">{{ song.title }}</span>
-                <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
-                <span class="duration">{{ formatDuration(song.duration) }}</span>
-              </button>
-            </li>
-          }
-        </ul>
+        @if (tab() === 'shelf') {
+          <app-shelf [songs]="songs()" />
+        } @else {
+          <app-song-list [songs]="songs()" />
+        }
       } @else {
         <p>Nenhuma música encontrada no celular.</p>
         <button type="button" (click)="open()">Procurar de novo</button>
@@ -52,41 +35,23 @@
   }
 </main>
 
-@if (player.state().song; as song) {
-  <section class="player" aria-label="Tocador">
-    <div class="current">
-      <span class="title">{{ song.title }}</span>
-      @if (player.state().failed) {
-        <span class="artist" role="alert">Não foi possível tocar esta música</span>
-      } @else {
-        <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
-      }
-    </div>
-    <button type="button" class="control" aria-label="Voltar" (click)="player.previous()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z" /></svg>
+@if (songs().length) {
+  <nav aria-label="Telas">
+    <button
+      type="button"
+      [attr.aria-current]="tab() === 'shelf' ? 'page' : null"
+      (click)="tab.set('shelf')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10v14H4zM18 7v10M21 9v6" /></svg>
+      Estante
     </button>
     <button
       type="button"
-      class="control"
-      [attr.aria-label]="player.state().playing ? 'Pausar' : 'Tocar'"
-      (click)="player.toggle()"
+      [attr.aria-current]="tab() === 'songs' ? 'page' : null"
+      (click)="tab.set('songs')"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        @if (player.state().playing) {
-          <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-        } @else {
-          <path d="M8 5v14l11-7z" />
-        }
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      Músicas
     </button>
-    <button
-      type="button"
-      class="control"
-      aria-label="Avançar"
-      [disabled]="!player.state().hasNext"
-      (click)="player.next()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z" /></svg>
-    </button>
-  </section>
+  </nav>
 }
