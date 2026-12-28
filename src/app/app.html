@@ -32,6 +32,11 @@
                 [attr.aria-current]="player.state().song?.id === song.id || null"
                 (click)="player.play(songs(), index)"
               >
+                @defer (on viewport) {
+                  <app-cover class="cover" [songId]="song.id" />
+                } @placeholder {
+                  <span class="cover"></span>
+                }
                 <span class="title">{{ song.title }}</span>
                 <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
                 <span class="duration">{{ formatDuration(song.duration) }}</span>

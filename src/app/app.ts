@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { PermissionState } from '@capacitor/core';
+import { Cover } from './cover';
 import { MusicLibrary, type Song } from './music-library';
 import { Player } from './player';
 
@@ -7,6 +8,7 @@ type Status = 'loading' | 'prompt' | 'denied' | 'ready' | 'error';
 
 @Component({
   selector: 'app-root',
+  imports: [Cover],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

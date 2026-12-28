@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import type { PermissionState } from '@capacitor/core';
 import { App } from './app';
 import { MusicLibrary, type Song } from './music-library';
@@ -29,6 +29,8 @@ describe('App', () => {
     player.state.set({ playing: false, hasNext: false, failed: false });
     library.getSongs.mockResolvedValue([...songs]);
     TestBed.configureTestingModule({
+      // jsdom has no IntersectionObserver, so covers stay as placeholders here.
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       imports: [App],
       providers: [
         { provide: MusicLibrary, useValue: library },
