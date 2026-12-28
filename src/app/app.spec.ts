@@ -58,13 +58,15 @@ describe('App', () => {
   it('opens on the shelf and switches to the songs list', async () => {
     library.checkAccess.mockResolvedValue('granted');
     const { fixture, page } = await render();
+    const list = page.querySelector<HTMLElement>('app-song-list')!;
     expect(page.querySelector('app-shelf')).not.toBeNull();
+    expect(list.hidden).toBe(true);
 
     page.querySelectorAll<HTMLButtonElement>('nav button')[1].click();
     await fixture.whenStable();
 
     expect(page.querySelector('app-shelf')).toBeNull();
-    expect(page.querySelector('app-song-list')).not.toBeNull();
+    expect(list.hidden).toBe(false);
   });
 
   it('lists songs sorted by title when access is granted', async () => {
@@ -130,6 +132,50 @@ describe('App', () => {
     const [queue, index] = player.play.mock.calls[0];
     expect(queue.map((song: Song) => song.title)).toEqual(['Água', 'Zebra']);
     expect(index).toBe(1);
+  });
+
+  it('opens the shelf after playing a song', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    const { fixture, page } = await renderSongs();
+
+    page.querySelectorAll<HTMLButtonElement>('.song')[1].click();
+    await fixture.whenStable();
+
+    expect(player.play).toHaveBeenCalledOnce();
+    expect(page.querySelector('app-shelf')).not.toBeNull();
+  });
+
+  it('opens the shelf without restarting the current song', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    player.state.set({ song: songs[0], playing: true, hasNext: false, failed: false });
+    const { fixture, page } = await renderSongs();
+
+    page.querySelectorAll<HTMLButtonElement>('.song')[1].click();
+    await fixture.whenStable();
+
+    expect(player.play).not.toHaveBeenCalled();
+    expect(page.querySelector('app-shelf')).not.toBeNull();
+  });
+
+  it('tries again when the current song failed', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    player.state.set({ song: songs[0], playing: false, hasNext: false, failed: true });
+    const { page } = await renderSongs();
+
+    page.querySelectorAll<HTMLButtonElement>('.song')[1].click();
+
+    expect(player.play).toHaveBeenCalledOnce();
+  });
+
+  it('opens the shelf from the bar', async () => {
+    library.checkAccess.mockResolvedValue('granted');
+    player.state.set({ song: songs[0], playing: true, hasNext: false, failed: false });
+    const { fixture, page } = await renderSongs();
+
+    page.querySelector<HTMLButtonElement>('[aria-label="Abrir na Estante"]')!.click();
+    await fixture.whenStable();
+
+    expect(page.querySelector('app-shelf')).not.toBeNull();
   });
 
   it('controls playback from the bar', async () => {

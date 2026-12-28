@@ -7,7 +7,7 @@
           type="button"
           class="song"
           [attr.aria-current]="player.state().song?.id === song.id || null"
-          (click)="player.play(songs(), index)"
+          (click)="open(index)"
         >
           @defer (on viewport) {
             <app-cover class="cover" [songId]="song.id" />
@@ -32,6 +32,12 @@
       } @else {
         <span class="artist">{{ song.artist || 'Artista desconhecido' }}</span>
       }
+      <button
+        type="button"
+        class="open"
+        aria-label="Abrir na Estante"
+        (click)="openShelf.emit()"
+      ></button>
     </div>
     <button type="button" class="control" aria-label="Voltar" (click)="player.previous()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z" /></svg>

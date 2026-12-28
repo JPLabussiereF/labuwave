@@ -24,9 +24,12 @@
       @if (songs().length) {
         @if (tab() === 'shelf') {
           <app-shelf [songs]="songs()" />
-        } @else {
-          <app-song-list [songs]="songs()" />
         }
+        <app-song-list
+          [hidden]="tab() !== 'songs'"
+          [songs]="songs()"
+          (openShelf)="tab.set('shelf')"
+        />
       } @else {
         <p>Nenhuma música encontrada no celular.</p>
         <button type="button" (click)="open()">Procurar de novo</button>
