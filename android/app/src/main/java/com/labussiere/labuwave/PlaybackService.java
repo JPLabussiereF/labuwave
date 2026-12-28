@@ -27,7 +27,10 @@ public class PlaybackService extends MediaSessionService {
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build();
-        ExoPlayer player = new ExoPlayer.Builder(this).setAudioAttributes(music, true).build();
+        ExoPlayer player = new ExoPlayer.Builder(this)
+            .setAudioAttributes(music, true)
+            .setWakeMode(C.WAKE_MODE_LOCAL)
+            .build();
         PendingIntent openApp = PendingIntent.getActivity(
             this,
             0,
