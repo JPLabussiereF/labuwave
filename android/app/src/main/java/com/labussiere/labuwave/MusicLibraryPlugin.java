@@ -1,7 +1,11 @@
 package com.labussiere.labuwave;
 
 import android.Manifest;
+import android.content.ContentUris;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.MediaMetadataRetriever;
 import android.os.Build;
 import android.provider.MediaStore;
 import com.getcapacitor.JSArray;
@@ -13,6 +17,9 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 @CapacitorPlugin(
     name = "MusicLibrary",
@@ -25,6 +32,7 @@ public class MusicLibraryPlugin extends Plugin {
 
     static final String AUDIO = "audio";
     static final String STORAGE = "storage";
+    private static final int COVER_SIZE = 600;
 
     @PluginMethod
     public void checkAccess(PluginCall call) {
@@ -59,6 +67,76 @@ public class MusicLibraryPlugin extends Plugin {
         } catch (RuntimeException e) {
             call.reject("Could not read songs", e);
         }
+    }
+
+    @PluginMethod
+    public void getCover(PluginCall call) {
+        if (!hasAccess()) {
+            call.reject("Audio permission not granted");
+            return;
+        }
+
+        try {
+            File cover = findCover(call.getData().optLong("id", -1));
+            JSObject result = new JSObject();
+            if (cover != null) {
+                result.put("path", cover.getAbsolutePath());
+            }
+            call.resolve(result);
+        } catch (IOException | RuntimeException e) {
+            call.reject("Could not read cover", e);
+        }
+    }
+
+    private File findCover(long songId) throws IOException {
+        File folder = new File(getContext().getCacheDir(), "covers");
+        File cover = new File(folder, songId + ".jpg");
+        if (cover.exists()) {
+            return cover;
+        }
+
+        byte[] picture = readEmbeddedPicture(songId);
+        Bitmap image = picture == null ? null : decodeCover(picture);
+        if (image == null) {
+            return null;
+        }
+
+        folder.mkdirs();
+        File unfinished = new File(folder, songId + ".tmp");
+        try (FileOutputStream output = new FileOutputStream(unfinished)) {
+            image.compress(Bitmap.CompressFormat.JPEG, 85, output);
+        }
+        if (!unfinished.renameTo(cover)) {
+            throw new IOException("Could not save cover");
+        }
+        return cover;
+    }
+
+    private byte[] readEmbeddedPicture(long songId) throws IOException {
+        MediaMetadataRetriever file = new MediaMetadataRetriever();
+        try {
+            file.setDataSource(
+                getContext(),
+                ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, songId)
+            );
+            return file.getEmbeddedPicture();
+        } finally {
+            file.release();
+        }
+    }
+
+    private Bitmap decodeCover(byte[] picture) {
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(picture, 0, picture.length, options);
+
+        int smallestSide = Math.min(options.outWidth, options.outHeight);
+        options.inSampleSize = 1;
+        while (smallestSide / (options.inSampleSize * 2) >= COVER_SIZE) {
+            options.inSampleSize *= 2;
+        }
+        options.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(picture, 0, picture.length, options);
     }
 
     private JSArray querySongs() {

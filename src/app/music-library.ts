@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { registerPlugin, type PermissionState } from '@capacitor/core';
+import { Capacitor, registerPlugin, type PermissionState } from '@capacitor/core';
 
 export interface Song {
   id: number;
@@ -13,6 +13,7 @@ interface MusicLibraryPlugin {
   checkAccess(): Promise<{ state: PermissionState }>;
   requestAccess(): Promise<{ state: PermissionState }>;
   getSongs(): Promise<{ songs: Song[] }>;
+  getCover(options: { id: number }): Promise<{ path?: string }>;
 }
 
 const plugin = registerPlugin<MusicLibraryPlugin>('MusicLibrary');
@@ -29,5 +30,10 @@ export class MusicLibrary {
 
   async getSongs(): Promise<Song[]> {
     return (await plugin.getSongs()).songs;
+  }
+
+  async getCover(id: number): Promise<string | undefined> {
+    const { path } = await plugin.getCover({ id });
+    return path && Capacitor.convertFileSrc(path);
   }
 }
