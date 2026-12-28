@@ -14,6 +14,10 @@ O projeto está no começo. O andamento fica em [docs/proximos-passos.md](docs/p
 - Letra colada manualmente
 - Backup em um arquivo, para trocar de celular
 
+## Avisos
+
+- **Tela apagada:** o app foi feito para continuar tocando com a tela apagada, mas isso não é garantido. O teste de 30 minutos no Galaxy A14 5G parece ter passado, sem confirmação completa. A economia de bateria do Android pode interromper a música, e outros aparelhos ainda não foram testados.
+
 ## Tecnologias
 
 Angular nas telas, Capacitor como ponte e Java na parte nativa do Android. Os motivos estão em [docs/decisoes.md](docs/decisoes.md).

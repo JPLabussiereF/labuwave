@@ -18,9 +18,10 @@
 
 - [x] Pedir permissão e listar os áudios do celular
 - [x] Tocar, pausar, avançar e voltar
-- [ ] Continuar tocando com a tela apagada por 30 minutos
-- [ ] Controlar pela tela de bloqueio e pelo fone
-- [ ] Pausar quando chegar uma ligação
+- [x] Continuar tocando com a tela apagada por 30 minutos (parece ter passado; ver o aviso no README)
+- [x] Controlar pela tela de bloqueio
+- [ ] Controlar pelo fone
+- [x] Pausar quando chegar uma ligação
 
 ## 3. Estante e busca
 
