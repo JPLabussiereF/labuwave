@@ -26,7 +26,8 @@
 
 ## 3. Estante e busca
 
-- [ ] Montar a Estante com as capas
+- [x] Montar a Estante com as capas
+- [ ] Mostrar o progresso da música na Estante e pular para um ponto
 - [ ] Montar a lista com busca
 - [ ] Conferir em 360 px, em celular grande e em tablet
 
