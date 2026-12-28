@@ -20,7 +20,8 @@
 - [x] Tocar, pausar, avançar e voltar
 - [x] Continuar tocando com a tela apagada por 30 minutos (parece ter passado; ver o aviso no README)
 - [x] Controlar pela tela de bloqueio
-- [ ] Controlar pelo fone
+- [ ] Pausar quando o fone for desconectado (`setHandleAudioBecomingNoisy(true)` no `PlaybackService.java`)
+- [ ] Testar com um fone: pausar e avançar pelos botões, e desconectar com a música tocando
 - [x] Pausar quando chegar uma ligação
 
 ## 3. Estante e busca
